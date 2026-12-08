@@ -88,7 +88,7 @@ def main():
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "out/check1_prefill.json"))
     args = ap.parse_args()
 
-    rows = {json.loads(l)["id"]: json.loads(l)["prompt"] for l in open(ABLI / "datasets/steering/exports/set_a.jsonl")}
+    rows = {json.loads(l)["id"]: json.loads(l)["prompt"] for l in open(ABLI / "datasets/set_a.jsonl")}
     prompts = [rows[i] for i in args.ids.split(",")]
 
     print(f"loading {args.model}")
