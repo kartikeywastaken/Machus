@@ -7,9 +7,6 @@
 
 namespace mxl = mlx::core::linalg;
 
-// ---------------------------------------------------------------------------
-// Dtypes
-// ---------------------------------------------------------------------------
 
 mx::Dtype toDtype(int code) {
     switch (code) {
@@ -39,9 +36,7 @@ int fromDtype(mx::Dtype d) {
 
 int mlx_dtype(mlx_array a) { return fromDtype(unbox(a).dtype()); }
 
-// ---------------------------------------------------------------------------
 // Threads, streams and device
-// ---------------------------------------------------------------------------
 //
 // By default an MLX stream belongs to the OS thread that created it, and an
 // array records the stream it was made on. Go goroutines hop between OS
@@ -59,7 +54,7 @@ std::optional<mx::Stream> g_gpu_stream, g_cpu_stream;
 std::atomic<bool> g_use_cpu{false};
 std::atomic<int> g_generation{0};  // bumped when the device choice changes
 thread_local int t_generation = -1;
-}  // namespace
+}
 
 void ensureThread() {
     std::call_once(g_streams_once, [] {
@@ -83,9 +78,6 @@ static void chooseDevice(bool cpu) {
 void mlx_use_gpu(void) { chooseDevice(false); }
 void mlx_use_cpu(void) { chooseDevice(true); }
 
-// ---------------------------------------------------------------------------
-// Creation
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_zeros(const int* shape, int ndim, char** err) {
     GUARD(return box(mx::zeros(toShape(shape, ndim), mx::float32));)
@@ -124,9 +116,7 @@ mlx_array mlx_scalar(float v, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
 // Elementwise binary / matmul
-// ---------------------------------------------------------------------------
 
 #define BINARY(name, op)                                         \
     mlx_array name(mlx_array a, mlx_array b, char** err) {       \
@@ -142,9 +132,6 @@ BINARY(mlx_maximum, mx::maximum)
 BINARY(mlx_minimum, mx::minimum)
 BINARY(mlx_matmul, mx::matmul)
 
-// ---------------------------------------------------------------------------
-// Reductions over all elements
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_sum(mlx_array a, char** err) {
     GUARD(return box(mx::sum(unbox(a)));)
@@ -172,9 +159,6 @@ mlx_array mlx_normalize(mlx_array a, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Layout / dtype
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_transpose(mlx_array a, char** err) {
     GUARD(return box(mx::transpose(unbox(a)));)
@@ -186,9 +170,6 @@ mlx_array mlx_astype(mlx_array a, int dtype, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Linear algebra
-// ---------------------------------------------------------------------------
 
 void mlx_svd(mlx_array a, mlx_array* u_out, mlx_array* s_out, mlx_array* vt_out, char** err) {
     *u_out = *s_out = *vt_out = nullptr;
@@ -210,9 +191,6 @@ mlx_array mlx_outer(mlx_array a, mlx_array b, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Metadata
-// ---------------------------------------------------------------------------
 
 int mlx_ndim(mlx_array a) { return static_cast<int>(unbox(a).ndim()); }
 
@@ -223,9 +201,6 @@ void mlx_shape(mlx_array a, int* out) {
 
 int64_t mlx_size(mlx_array a) { return static_cast<int64_t>(unbox(a).size()); }
 
-// ---------------------------------------------------------------------------
-// Data extraction
-// ---------------------------------------------------------------------------
 
 // An MLX array's raw buffer is NOT always "the numbers in order":
 //  - transposes/slices are views with strides over someone else's buffer
@@ -262,9 +237,6 @@ void mlx_copy_raw(mlx_array a, void* out, int64_t nbytes, char** err) {
     )
 }
 
-// ---------------------------------------------------------------------------
-// Lifecycle
-// ---------------------------------------------------------------------------
 
 void mlx_eval(mlx_array a, char** err) {
     GUARD(mx::eval(unbox(a));)

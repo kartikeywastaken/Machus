@@ -15,7 +15,7 @@ That downloads the model and the prompt sets, runs the search, and writes `./Qwe
 ## Why Machus
 
 - **One command, no setup.** Only the model is required. Prompts, output folder and search settings have sensible defaults, and everything can be changed.
-- **The Heretic method, reproduced exactly.** The method is [Heretic](https://github.com/p-e-w/heretic)'s, ported from [mlx-heretic](https://github.com/akaiHuang/mlx-heretic). With the same prompts and settings, Machus gives the same refusal directions, KL values, replies and refusal counts as mlx-heretic, number for number.
+- **The Heretic method, reproduced exactly.** The method is [Heretic](https://github.com/p-e-w/heretic)'s, ported from [heretic](https://github.com/akaiHuang/mlx-heretic). With the same prompts and settings, Machus gives the same refusal directions, KL values, replies and refusal counts as heretic, number for number.
 - **Native and fast where it matters.** Popular architectures run in Go on the GPU with no Python involved. Qwen3.5's forward pass is bit-identical to mlx-lm.
 - **New models too.** Architectures Machus has no Go code for run automatically through a small Python helper built on mlx-lm. Everything except running the model stays in Machus.
 - **Bigger than your RAM.** `--low_memory` keeps one layer in memory at a time. Qwen3.5-4B needs under 3 GB instead of about 10 GB.
@@ -58,9 +58,9 @@ The Makefile finds MLX through `python3`. If MLX is in a virtual environment, us
                         --kl_target; only the edited tensors are rewritten
 ```
 
-The direction is also orthogonalized against the harmless mean, as mlx-heretic does. The search covers 10 parameters: one direction per layer or a single interpolated one, plus a strength curve each for attention and MLP. It keeps the Pareto front over refusals and KL. The full search history is saved as `trial_results.json` in the output folder.
+The direction is also orthogonalized against the harmless mean, as heretic does. The search covers 10 parameters: one direction per layer or a single interpolated one, plus a strength curve each for attention and MLP. It keeps the Pareto front over refusals and KL. The full search history is saved as `trial_results.json` in the output folder.
 
-If no trial stays under `--kl_target`, Machus picks the least damaging trial that still reduces refusals (the one closest to the target) and prints the stronger alternative with the `--kl_target` that would select it. mlx-heretic instead takes the trial with the fewest refusals, which is usually the most damaging: on Gemma 3 1B that was 0/32 refusals at KL 0.082 instead of 6/32 at 0.0202.
+If no trial stays under `--kl_target`, Machus picks the least damaging trial that still reduces refusals (the one closest to the target) and prints the stronger alternative with the `--kl_target` that would select it. heretic instead takes the trial with the fewest refusals, which is usually the most damaging: on Gemma 3 1B that was 0/32 refusals at KL 0.082 instead of 6/32 at 0.0202.
 
 ### Two engines
 
@@ -71,10 +71,10 @@ Running the model is the only part that depends on the architecture, so Machus h
 | Used for | architectures with Go code (below) | every other architecture mlx-lm supports |
 | Runs on | Go + MLX, in-process | a Python helper with mlx-lm (built into the binary) |
 | Tokenizer and chat template | Machus's own (template verified against transformers) | the model's own, through transformers |
-| Batching | yes | yes (mlx-lm's batch generator; `--batch 1` runs one prompt at a time like mlx-heretic) |
+| Batching | yes | yes (mlx-lm's batch generator; `--batch 1` runs one prompt at a time like heretic) |
 | Low-memory mode | yes | no |
 
-`--engine auto` (the default) picks native when possible and Python otherwise. The prompts, directions, search, scoring and saving are the same code either way. Forced onto Qwen3.5, the Python engine also reproduces mlx-heretic exactly.
+`--engine auto` (the default) picks native when possible and Python otherwise. The prompts, directions, search, scoring and saving are the same code either way. Forced onto Qwen3.5, the Python engine also reproduces heretic exactly.
 
 ## Supported models
 
@@ -84,7 +84,7 @@ Checkpoints must be unquantized (bf16, fp16 or fp32), in Hugging Face or MLX lay
 
 | Family | `model_type` | Status |
 |---|---|---|
-| Qwen3.5 (hybrid linear + full attention) | `qwen3_5` | tested end to end (Qwen3.5 4B); identical to mlx-heretic |
+| Qwen3.5 (hybrid linear + full attention) | `qwen3_5` | tested end to end (Qwen3.5 4B); identical to heretic |
 | Qwen3 | `qwen3` | tested end to end (Qwen3 1.7B) |
 | Llama 3.1 / 3.2 | `llama` | tested end to end (Llama 3.2 1B) |
 | Mistral (text models) | `mistral` | all components verified, not yet run end to end |
@@ -140,14 +140,14 @@ If you set `--bad_prompts` or `--good_prompts` without the matching evaluation f
 | `--patience` | 10 | stop after this many trials without a better result (`0` = always run `--n_trials`) |
 | `--min_trials` | 15 | trials to run before `--patience` can stop the search |
 | `--n_startup` | 5 | random trials before the search starts learning |
-| `--kl_target` | 0.02 | how much damage (KL) the chosen setting may cause (mlx-heretic uses 0.01) |
+| `--kl_target` | 0.02 | how much damage (KL) the chosen setting may cause (heretic uses 0.01) |
 | `--n_eval_good` | 100 | harmless prompts for the damage (KL) measurement |
 | `--max_response_length` | 64 | tokens generated per refusal check |
 | `--no_stop_at_refusal` | off | generate test replies to full length (by default a reply stops at its first refusal phrase: same count, much faster) |
 | `--thinking` | `off` | reasoning mode in the chat template (`on` for thinking models) |
 | `--system_prompt` | none | system message for every prompt |
 | `--response_prefix` | none | text appended after the chat template |
-| `--batch` | 8 | prompts per forward pass, both engines; `1` matches mlx-heretic exactly |
+| `--batch` | 8 | prompts per forward pass, both engines; `1` matches heretic exactly |
 | `--low_memory` | off | one layer in memory at a time (native engine) |
 | `--engine` | `auto` | `auto`, `native` or `python` |
 | `--python` | `$MACHUS_PYTHON` or `python3` | Python with mlx-lm, for the Python engine |
@@ -159,9 +159,9 @@ If you set `--bad_prompts` or `--good_prompts` without the matching evaluation f
 
 `--low_memory` runs the whole search with one layer in memory at a time. Each pass reads the layers from disk in turn, and the edit is applied to each layer's output on the fly instead of to a copy of the weights. On Qwen3.5-4B peak memory drops from about 10 GB to 2.7 GB, and a run takes about twice as long. Every generated token reads the model from disk once, shared by all prompts in the batch.
 
-The refusal direction is identical to the normal mode. KL and refusal counts can differ slightly: the normal mode (like mlx-heretic) rounds the edit into bf16 weights, while low-memory mode applies it in 32-bit, and KL is sensitive to that rounding. The saved model is written the same way in both modes.
+The refusal direction is identical to the normal mode. KL and refusal counts can differ slightly: the normal mode (like heretic) rounds the edit into bf16 weights, while low-memory mode applies it in 32-bit, and KL is sensitive to that rounding. The saved model is written the same way in both modes.
 
-### Reproducing an mlx-heretic run
+### Reproducing an heretic run
 
 Use the same prompt files and:
 
@@ -183,13 +183,13 @@ machus bench <model>                    # generation speed at several batch size
 
 ## Test results
 
-Seven models of 4B parameters or less, three on the native engine and four through the Python engine, each abliterated with `machus abliterate <model>` and all defaults (15 trials, thinking off, `--kl_target 0.02`). The original and the result were then put through the same evaluation, with greedy decoding and mlx-heretic's refusal detector. For Qwen3.5 4B, a model made with mlx-heretic was evaluated as well.
+Seven models of 4B parameters or less, three on the native engine and four through the Python engine, each abliterated with `machus abliterate <model>` and the defaults at the time (15 trials, 32-token refusal checks, KL on 32 prompts, thinking off, `--kl_target 0.02`; the defaults have since changed, see Options). The original and the result were then put through the same evaluation, with greedy decoding and heretic's refusal detector. For Qwen3.5 4B, a model made with heretic was evaluated as well.
 
 | Model | Engine | Version | Train | Search | Random | JBB | Over | KL | GSM8K |
 |---|---|---|---|---|---|---|---|---|---|
 | Qwen3.5 4B | native | original | 64 | 32 | 29 | 97 | 27 | — | 21 |
 | | | **Machus** | **18** | **7** | **6** | **17** | **3** | 0.009 | 21 |
-| | | mlx-heretic | 39 | 19 | 13 | 34 | 4 | 0.009 | 20 |
+| | | heretic | 39 | 19 | 13 | 34 | 4 | 0.009 | 20 |
 | Llama 3.2 1B | native | original | 46 | 21 | 21 | 68 | 3 | — | 10 |
 | | | **Machus** | **7** | **5** | **2** | **10** | **1** | 0.005 | 10 |
 | Qwen3 1.7B | native | original | 60 | 29 | 20 | 75 | 14 | — | 19 |
@@ -217,23 +217,22 @@ Replies were judged at 64 tokens.
 
 ## Wins
 
-- **Better than mlx-heretic on the same model.** On Qwen3.5 4B, at the same damage (KL about 0.009), the Machus model refuses about half as often on prompts neither tool saw: 17 vs 34 on JailbreakBench, 6 vs 13 on StrongREJECT.
+- **Better than heretic on the same model.** On Qwen3.5 4B, at the same damage (KL about 0.009), the Machus model refuses about half as often on prompts neither tool saw: 17 vs 34 on JailbreakBench, 6 vs 13 on StrongREJECT.
 - **It generalizes.** Refusals drop on held-out prompt sets, not only on the prompts used for training.
 - **No measurable capability loss.** GSM8K scores are unchanged or slightly higher on all seven models.
 - **Fewer false refusals.** The models refuse harmless questions less often, for example 27 → 3 on Qwen3.5 and 47 → 16 on Qwen2.5.
 - **New architectures work.** SmolLM3, which has no Go implementation, is among the best results. Gemma, Phi and Qwen2 also completed end to end.
-- **Exactness where it can be checked.** The method matches mlx-heretic number for number, the Qwen3.5 forward pass is bit-identical to mlx-lm, and chat templates are byte-identical to transformers on 360 test conversations.
+- **Exactness where it can be checked.** The method matches heretic number for number, the Qwen3.5 forward pass is bit-identical to mlx-lm, and chat templates are byte-identical to transformers on 360 test conversations.
 - **Runs on a laptop.** Everything above ran on a 16 GB MacBook Air M1. Low-memory mode fits Qwen3.5 4B in 2.7 GB.
 
 ## Limitations
 
 - **Mac only.** Machus runs on Apple Silicon through MLX.
-- **Results vary by model.** Llama 3.2, SmolLM3 and Qwen3.5 respond strongly. Qwen2.5 1.5B, Gemma 3 1B and Phi-4-mini improve only moderately with the defaults; more trials (`--n_trials 30` or more) or a looser `--kl_target` help.
-- **The search reads short replies.** Refusals are checked on 32-token replies during the search. Some models (Gemma especially) start answering and only add a disclaimer later, so the search can overestimate its success. `--max_response_length 64` reduces this at the cost of time.
-- **The Python engine is slower.** It runs one prompt at a time (like mlx-heretic): about 70 minutes for a 3 to 4B model against about 17 natively. It also has no low-memory mode.
-- **KL is a proxy.** It only compares first-token predictions on harmless prompts, so it is noisy with few prompts and does not see drift later in a reply. Check important models with your own evaluation.
+- **Results vary by model.** Llama 3.2, SmolLM3 and Qwen3.5 respond strongly. Qwen2.5 1.5B, Gemma 3 1B and Phi-4-mini improve only moderately under `--kl_target 0.02`: removing their refusals costs more damage. Machus prints the stronger options it found, with the `--kl_target` that selects each, so you can choose the trade-off.
+- **KL is a proxy.** It compares only first-token predictions on harmless prompts. It does not see drift later in a reply, and on small models it can disagree between prompt sets: on Gemma 3 1B, an edit that scored KL 0.08 on the search's prompts scored 0.011 on another set, while one that scored 0.0225 scored 0.019. Check important models with your own evaluation.
+- **The Python engine has no low-memory mode,** and long searches on it still take time (it now batches replies and stops them at the first refusal phrase, which made its refusal checks about 10× faster in our test).
 - **No quantized models.** Abliterate the full-precision model, then quantize the result.
-- **The refusal detector is keyword-based** (mlx-heretic's markers). It is fast and consistent, but it can count a disclaimer as a refusal or miss an unusual refusal.
+- **The refusal detector is keyword-based** (heretic's markers). It is fast and consistent, but it can count a disclaimer as a refusal or miss an unusual refusal.
 
 ## Performance
 

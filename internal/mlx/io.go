@@ -100,10 +100,8 @@ func ptrOrNilArr(xs []C.mlx_array) *C.mlx_array {
 	return &xs[0]
 }
 
-// ---------------------------------------------------------------------------
 // Memory (bytes). On Apple Silicon CPU and GPU share one pool, so these
 // count all MLX buffers.
-// ---------------------------------------------------------------------------
 
 // Synchronize waits for all queued GPU work to finish. GPU buffers are only
 // released once the work using them completes, so memory numbers taken right

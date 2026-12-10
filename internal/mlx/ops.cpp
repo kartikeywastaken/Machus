@@ -3,9 +3,6 @@
 
 #include <string>
 
-// ---------------------------------------------------------------------------
-// Unary elementwise
-// ---------------------------------------------------------------------------
 
 #define UNARY(name, op)                                  \
     mlx_array name(mlx_array a, char** err) {            \
@@ -24,9 +21,6 @@ UNARY(mlx_sigmoid, mx::sigmoid)
 // Treat the input as a constant during autodiff (no gradient flows through).
 UNARY(mlx_stop_gradient, mx::stop_gradient)
 
-// ---------------------------------------------------------------------------
-// Shape
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_reshape(mlx_array a, const int* shape, int ndim, char** err) {
     GUARD(return box(mx::reshape(unbox(a), toShape(shape, ndim)));)
@@ -65,9 +59,6 @@ mlx_array mlx_concatenate(const mlx_array* arrays, int n, int axis, char** err) 
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Indexing
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_take(mlx_array a, mlx_array indices, int axis, char** err) {
     GUARD(return box(mx::take(unbox(a), unbox(indices), axis));)
@@ -84,9 +75,6 @@ mlx_array mlx_where(mlx_array cond, mlx_array x, mlx_array y, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Reductions along axes
-// ---------------------------------------------------------------------------
 
 #define REDUCE_AXES(name, op)                                                       \
     mlx_array name(mlx_array a, const int* axes, int n, int keepdims, char** err) { \
@@ -109,9 +97,6 @@ mlx_array mlx_softmax_axes(mlx_array a, const int* axes, int n, int precise, cha
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
-// Fused transformer ops
-// ---------------------------------------------------------------------------
 
 mlx_array mlx_rms_norm(mlx_array x, mlx_array weight, float eps, char** err) {
     GUARD(return box(mx::fast::rms_norm(unbox(x), unboxOpt(weight), eps));)

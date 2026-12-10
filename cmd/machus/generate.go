@@ -69,7 +69,7 @@ func runGenerate(args []string) error {
 
 	ids := tok.Encode(text, false)
 	start := time.Now()
-	var first time.Time // when the first token came out (end of prefill)
+	var first time.Time
 	var got []int32
 	printed := 0
 	gens := model.Generate(m, [][]int32{ids}, model.GenerateOptions{

@@ -33,9 +33,6 @@ import (
 	"unsafe"
 )
 
-// ---------------------------------------------------------------------------
-// Errors
-// ---------------------------------------------------------------------------
 
 // Error is an error reported by MLX or by misuse of this package.
 type Error struct{ Msg string }
@@ -76,9 +73,6 @@ func Catch(fn func()) (err error) {
 	return nil
 }
 
-// ---------------------------------------------------------------------------
-// Array
-// ---------------------------------------------------------------------------
 
 // Array is a handle to an MLX array.
 type Array struct {
@@ -138,9 +132,6 @@ func (a *Array) Free() {
 	a.ptr = nil
 }
 
-// ---------------------------------------------------------------------------
-// Scopes
-// ---------------------------------------------------------------------------
 
 // scopes is a stack: each entry lists the arrays created while it was on top.
 var scopes [][]*Array
@@ -182,9 +173,6 @@ func Scoped(fn func() []*Array) (out []*Array) {
 	return fn()
 }
 
-// ---------------------------------------------------------------------------
-// Dtypes
-// ---------------------------------------------------------------------------
 
 type DType int
 
@@ -223,16 +211,10 @@ func (d DType) String() string {
 	return "unknown"
 }
 
-// ---------------------------------------------------------------------------
-// Device
-// ---------------------------------------------------------------------------
 
 func UseGPU() { C.mlx_use_gpu() }
 func UseCPU() { C.mlx_use_cpu() }
 
-// ---------------------------------------------------------------------------
-// Creation
-// ---------------------------------------------------------------------------
 
 func Zeros(shape []int) *Array {
 	cs, cn := cInts(shape, true)
@@ -275,9 +257,7 @@ func Scalar(v float32) *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_scalar(C.float(v), e) })
 }
 
-// ---------------------------------------------------------------------------
 // Elementwise binary (broadcasting) / matmul
-// ---------------------------------------------------------------------------
 
 func (a *Array) Add(b *Array) *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_add(a.handle(), b.handle(), e) }, a, b)
@@ -326,9 +306,6 @@ func scalarLike(v float32, a *Array) *Array {
 func (a *Array) AddScalar(v float32) *Array { s := scalarLike(v, a); defer s.Free(); return a.Add(s) }
 func (a *Array) MulScalar(v float32) *Array { s := scalarLike(v, a); defer s.Free(); return a.Mul(s) }
 
-// ---------------------------------------------------------------------------
-// Reductions over all elements
-// ---------------------------------------------------------------------------
 
 func (a *Array) Sum() *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_sum(a.handle(), e) }, a)
@@ -347,9 +324,6 @@ func (a *Array) Normalize() *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_normalize(a.handle(), e) }, a)
 }
 
-// ---------------------------------------------------------------------------
-// Layout / dtype
-// ---------------------------------------------------------------------------
 
 // T reverses all axes (matrix transpose for 2-D). It is a view, not a copy.
 func (a *Array) T() *Array {
@@ -366,9 +340,6 @@ func (a *Array) DType() DType {
 	return d
 }
 
-// ---------------------------------------------------------------------------
-// Linear algebra
-// ---------------------------------------------------------------------------
 
 // SVD decomposes a into U, S, Vt such that a ≈ U @ diag(S) @ Vt.
 // Runs on CPU (MLX has no GPU SVD).
@@ -381,9 +352,6 @@ func SVD(a *Array) (U, S, Vt *Array) {
 	return wrap(cu), wrap(cs), wrap(cvt)
 }
 
-// ---------------------------------------------------------------------------
-// Metadata
-// ---------------------------------------------------------------------------
 
 func (a *Array) NDim() int {
 	n := int(C.mlx_ndim(a.handle()))
@@ -413,9 +381,6 @@ func (a *Array) Size() int {
 	return n
 }
 
-// ---------------------------------------------------------------------------
-// Data
-// ---------------------------------------------------------------------------
 
 // Data evaluates the array and returns its values as float32 in row-major
 // order, whatever the array's dtype or memory layout.
@@ -490,9 +455,6 @@ func Eval(arrays ...*Array) {
 	check(err)
 }
 
-// ---------------------------------------------------------------------------
-// helpers
-// ---------------------------------------------------------------------------
 
 // cInts converts Go ints to a C int array. Shapes must be non-negative;
 // axes may be negative (counted from the end). Empty input gives (nil, 0).

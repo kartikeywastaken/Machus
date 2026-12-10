@@ -52,7 +52,6 @@ func printInspect(ck *modelio.Checkpoint) {
 	}
 	w.Flush()
 
-	// Where the parameters are.
 	fmt.Println("\nParts")
 	w = tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 	for _, s := range []modelio.Section{
@@ -68,7 +67,6 @@ func printInspect(ck *modelio.Checkpoint) {
 	}
 	w.Flush()
 
-	// Layer pattern.
 	kinds := map[string]int{}
 	var pattern strings.Builder
 	for _, l := range ck.Layers {
@@ -79,7 +77,6 @@ func printInspect(ck *modelio.Checkpoint) {
 	fmt.Printf("  pattern  %s\n", spaced(pattern.String(), 4))
 	fmt.Println("           F = full attention, L = linear attention, S = ssm, ? = unknown")
 
-	// What abliteration would edit.
 	writers := ck.Writers()
 	fmt.Printf("\nAbliteration targets: %d matrices that write into the residual stream\n", len(writers))
 	type group struct {

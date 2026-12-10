@@ -13,7 +13,6 @@ type Model interface {
 	// Checkpoint is the opened model folder (config, tensors, layers, writers).
 	Checkpoint() *modelio.Checkpoint
 
-	// NumLayers is the number of decoder layers.
 	NumLayers() int
 
 	// NewCache makes empty generation state for `batch` sequences.
@@ -44,7 +43,6 @@ type Model interface {
 	Weight(canonical string) (*mlx.Array, bool)
 	SetWeight(canonical string, w *mlx.Array) error
 
-	// Free releases all weights.
 	Free()
 }
 

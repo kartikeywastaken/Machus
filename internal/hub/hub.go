@@ -23,7 +23,6 @@ import (
 	"time"
 )
 
-// Kind is the kind of Hub repository.
 type Kind string
 
 const (
@@ -71,7 +70,6 @@ func findToken(home string) string {
 	return ""
 }
 
-// File is one file in a repo.
 type File struct {
 	Path   string
 	Size   int64

@@ -1,5 +1,5 @@
 // Package tpe is a Go port of Optuna's TPESampler (Tree-structured Parzen
-// Estimator) as used by mlx-heretic: multivariate, single- or
+// Estimator) as used by heretic: multivariate, single- or
 // multi-objective (all objectives minimized), random sampling for the first
 // NStartup trials, then the best of NEICandidates draws from the "good"
 // model l(x) by the ratio l(x)/g(x).
@@ -45,7 +45,6 @@ type trial struct {
 	values []float64 // objective values, all minimized
 }
 
-// New creates a sampler.
 func New(space []Param, nStartup, nEICandidates int, seed uint64) *Sampler {
 	return &Sampler{Space: space, NStartup: nStartup, NEICandidates: nEICandidates, PriorWeight: 1.0,
 		rng: rand.New(rand.NewPCG(seed, seed^0x5851f42d4c957f2d))}
@@ -385,7 +384,7 @@ func solveHSSPUnique(lvals [][]float64, indices []int, subset int, ref []float64
 	}
 	if len(ref) != 2 {
 		// Optuna uses a lazy greedy hypervolume search for 3+ objectives;
-		// mlx-heretic has two objectives, so this simple fallback is unused.
+		// heretic has two objectives, so this simple fallback is unused.
 		return indices[:subset]
 	}
 	n := len(lvals)

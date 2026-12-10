@@ -173,7 +173,6 @@ func (e *Engine) loadArray(path, name string) (*mlx.Array, error) {
 	return a, nil
 }
 
-// IsEOS reports whether id ends generation.
 func (e *Engine) IsEOS(id int32) bool { return e.eos[id] }
 
 // ApplyChat renders a conversation with the model's own chat template
@@ -225,7 +224,7 @@ func (e *Engine) LogProbs(prompts [][]int32, batch int) (*mlx.Array, error) {
 
 // Generate returns greedy continuations (at most maxTokens, stop token
 // excluded). batch > 1 generates that many replies at once (mlx-lm's
-// BatchGenerator); batch 1 runs one prompt at a time like mlx-heretic. A
+// BatchGenerator); batch 1 runs one prompt at a time like heretic. A
 // reply ends early at its first stopMarker (nil = never).
 func (e *Engine) Generate(prompts [][]int32, maxTokens, batch int, stopMarkers []string) ([][]int32, error) {
 	var r struct{ Tokens [][]int32 }
@@ -243,7 +242,7 @@ type Edit struct {
 }
 
 // SetEdits undoes the previous edits and applies these (nil = original
-// model), in the weights' dtype like mlx-heretic.
+// model), in the weights' dtype like heretic.
 func (e *Engine) SetEdits(edits []Edit) error {
 	req := map[string]any{"cmd": "set_edits", "edits": []any{}}
 	if len(edits) > 0 {

@@ -170,7 +170,6 @@ func strftime(t time.Time, f string) string {
 	return b.String()
 }
 
-// ---- tests ----
 
 func runTest(name string, v any, args []any) (bool, error) {
 	a0 := func() any {
@@ -283,7 +282,6 @@ func runTest(name string, v any, args []any) (bool, error) {
 	return false, fmt.Errorf("no test named '%s'", name)
 }
 
-// ---- filters ----
 
 func (r *renderer) runFilter(name string, v any, args []any, kw *Dict) (any, error) {
 	switch name {
@@ -649,7 +647,6 @@ func dictItems(d *Dict) *List {
 	return out
 }
 
-// ---- Python string helpers ----
 
 func pyStrip(s string, chars any, left, right bool) string {
 	cut := func(r rune) bool { return unicode.IsSpace(r) }

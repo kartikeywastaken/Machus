@@ -11,9 +11,6 @@ import (
 	"unsafe"
 )
 
-// ---------------------------------------------------------------------------
-// Unary elementwise
-// ---------------------------------------------------------------------------
 
 func (a *Array) Neg() *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_negative(a.handle(), e) }, a)
@@ -46,9 +43,6 @@ func (a *Array) StopGradient() *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_stop_gradient(a.handle(), e) }, a)
 }
 
-// ---------------------------------------------------------------------------
-// Shape
-// ---------------------------------------------------------------------------
 
 // Reshape changes the shape without changing the data. One dim may be -1
 // ("whatever makes the sizes match").
@@ -107,9 +101,6 @@ func Concatenate(arrays []*Array, axis int) *Array {
 	}, arrays...)
 }
 
-// ---------------------------------------------------------------------------
-// Indexing
-// ---------------------------------------------------------------------------
 
 // Take selects entries along axis by integer indices, e.g. embedding lookup:
 // embed.Take(tokenIDs, 0).
@@ -134,9 +125,6 @@ func Where(cond, x, y *Array) *Array {
 	}, cond, x, y)
 }
 
-// ---------------------------------------------------------------------------
-// Reductions along axes
-// ---------------------------------------------------------------------------
 
 // SumAxes sums over the given axes. keepDims keeps them as size-1 dims.
 func (a *Array) SumAxes(axes []int, keepDims bool) *Array {
@@ -185,9 +173,6 @@ func (a *Array) LogSoftmax(axis int) *Array {
 	return a.Sub(lse)
 }
 
-// ---------------------------------------------------------------------------
-// Fused transformer ops
-// ---------------------------------------------------------------------------
 
 // RMSNorm normalizes the last axis: x / sqrt(mean(x²) + eps) * weight.
 // weight may be nil.
@@ -220,9 +205,7 @@ func RoPEOffsets(x *Array, dims int, traditional bool, base, scale float32, offs
 	}, x, offsets, freqs)
 }
 
-// ---------------------------------------------------------------------------
 // Comparisons and logic (bool results, broadcasting)
-// ---------------------------------------------------------------------------
 
 func (a *Array) Equal(b *Array) *Array {
 	return call(func(e **C.char) C.mlx_array { return C.mlx_equal(a.handle(), b.handle(), e) }, a, b)

@@ -25,7 +25,6 @@ type TensorInfo struct {
 	Begin, End int64
 }
 
-// NumElements is the product of the shape.
 func (t TensorInfo) NumElements() int64 {
 	n := int64(1)
 	for _, d := range t.Shape {
@@ -34,7 +33,6 @@ func (t TensorInfo) NumElements() int64 {
 	return n
 }
 
-// Bytes is the on-disk size of the tensor data.
 func (t TensorInfo) Bytes() int64 { return t.End - t.Begin }
 
 // SafetensorsHeader is the parsed header of one .safetensors file.

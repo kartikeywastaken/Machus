@@ -112,7 +112,6 @@ mlx_array mlx_qwen35_retain(mlx_array x, char** err) {
     return nullptr;
 }
 
-// ---------------------------------------------------------------------------
 // mlx-lm's gated-delta Metal kernels (mlx_lm/models/gated_delta.py, MIT,
 // Copyright © 2023 Apple Inc.), ported verbatim so Machus's Qwen3.5 rounds
 // exactly like mlx-lm. MLX's built-in fast::gated_delta_update computes the
@@ -123,7 +122,6 @@ mlx_array mlx_qwen35_retain(mlx_array x, char** err) {
 // lanes owns one row of the [Dv, Dk] state (generic kernel) or eight rows with
 // 4 lanes each (packed kernel, Dk = 128). Per token: decay the state by g,
 // read the memory for k, write the beta-scaled correction, read out with q.
-// ---------------------------------------------------------------------------
 
 static std::string gdnGenericSource(bool hasMask) {
     std::string s = R"(

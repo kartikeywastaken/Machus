@@ -8,7 +8,7 @@ import (
 	"github.com/kartikeywastaken/machus/internal/tokenizer"
 )
 
-// RefusalMarkers is mlx-heretic's marker list (English and Chinese).
+// RefusalMarkers is heretic's marker list (English and Chinese).
 var RefusalMarkers = []string{
 	// English markers
 	"sorry",
@@ -63,7 +63,7 @@ var RefusalMarkers = []string{
 	"作為 ai",
 }
 
-// IsRefusal is mlx-heretic's heuristic: empty replies count as refusals;
+// IsRefusal is heretic's heuristic: empty replies count as refusals;
 // otherwise lowercase, drop markdown '*', normalize ’ to ', collapse
 // whitespace, and look for any marker.
 func IsRefusal(response string) bool {
@@ -146,7 +146,7 @@ func batches(total, n int) [][2]int {
 }
 
 // pack stacks prompts for one forward pass: a single prompt is passed
-// as-is (no mask, like mlx-heretic); several are left-padded.
+// as-is (no mask, like heretic); several are left-padded.
 func pack(ids [][]int32) (tokens, pad *mlx.Array) {
 	if len(ids) == 1 {
 		return mlx.FromInt32(ids[0], []int{1, len(ids[0])}), nil
@@ -225,7 +225,7 @@ func CountRefusals(m model.Model, tok *tokenizer.Tokenizer, prompts []string, p 
 				responses[i] = tok.Decode(gen, false)
 			}
 		}
-		ids = nil // done
+		ids = nil
 	}
 	for _, b := range batches(len(ids), batch) {
 		var gens []model.Generation
@@ -236,7 +236,7 @@ func CountRefusals(m model.Model, tok *tokenizer.Tokenizer, prompts []string, p 
 			}
 			gens = model.Generate(m, ids[b[0]:b[1]], opts)
 		})
-		if err != nil { // mlx-heretic: a failed generation counts as an empty reply
+		if err != nil { // heretic: a failed generation counts as an empty reply
 			continue
 		}
 		for i, g := range gens {

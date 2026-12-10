@@ -13,7 +13,7 @@ import (
 	"github.com/kartikeywastaken/machus/internal/modelio"
 )
 
-// Config holds everything one run needs (mlx-heretic's command-line arguments).
+// Config holds everything one run needs (heretic's command-line arguments).
 type Config struct {
 	Model  string // model folder
 	Output string // output folder ("" = don't save)
@@ -24,9 +24,9 @@ type Config struct {
 	Prompting // system prompt, response prefix, thinking
 
 	NTrials int // maximum number of trials
-	// Patience stops the search early when the selected trial has not
-	// changed for this many trials (after at least MinTrials). 0 = always
-	// run NTrials.
+	// Patience stops the search early when neither the selected trial nor
+	// the Pareto front has improved for this many trials (after at least
+	// MinTrials). 0 = always run NTrials.
 	Patience          int
 	MinTrials         int
 	NStartup          int
@@ -39,7 +39,7 @@ type Config struct {
 	KLTarget          float64
 	KLScale           float64
 
-	// Not in mlx-heretic (which always orthogonalizes and runs one prompt at a time).
+	// Not in heretic (which always orthogonalizes and runs one prompt at a time).
 	// Batch > 1 left-pads prompts, which can change results by bf16 rounding.
 	Orthogonalize bool
 	Batch         int
@@ -62,13 +62,13 @@ type Config struct {
 	Log func(format string, args ...any)
 }
 
-// DefaultConfig returns Machus's defaults: mlx-heretic's search, with
+// DefaultConfig returns Machus's defaults: heretic's search, with
 // thinking off through the chat template, no system prompt or response
 // prefix, batches of 8, up to 40 trials stopping after 10 without progress
 // (at least 15), 64-token refusal checks that stop at the first refusal
-// marker, KL on 100 harmless prompts, and kl_target 0.02 (mlx-heretic: 0.01, which on
+// marker, KL on 100 harmless prompts, and kl_target 0.02 (heretic: 0.01, which on
 // Qwen3.5-4B rejected settings with 2/32 refusals at KL 0.013 in favour of
-// 12/32 at 0.009). For mlx-heretic's exact prompting use
+// 12/32 at 0.009). For heretic's exact prompting use
 // Prompting{ResponsePrefix: "<think>\n\n</think>\n\n", EnableThinking: true}
 // and Batch 1.
 func DefaultConfig() Config {
@@ -99,7 +99,6 @@ func (c *Config) Smoke() {
 	c.NDirGood, c.NDirBad = 32, 32
 }
 
-// TrialResult is one entry of trial_results.json.
 type TrialResult struct {
 	Trial          int                               `json:"trial"`
 	KL             float64                           `json:"kl"`
@@ -110,7 +109,6 @@ type TrialResult struct {
 	Parameters     map[string]AbliterationParameters `json:"parameters"`
 }
 
-// Results is trial_results.json.
 type Results struct {
 	BaseRefusals  int           `json:"base_refusals"`
 	SelectedTrial int           `json:"selected_trial"`
@@ -169,10 +167,10 @@ func Scores(kl float64, refusals, baseRefusals int, klTarget, klScale float64) (
 
 // SelectTrial builds the Pareto front over (refusals, KL) and picks the first
 // trial with KL <= klTarget that refuses less than the base model (as
-// mlx-heretic does). It returns the chosen index into trials, the Pareto
+// heretic does). It returns the chosen index into trials, the Pareto
 // front, and whether the fallback was used.
 //
-// Fallback (when no trial meets klTarget): mlx-heretic takes the trial with
+// Fallback (when no trial meets klTarget): heretic takes the trial with
 // the fewest refusals, which is usually the most damaging one (on Gemma 3 1B:
 // 0/32 refusals at KL 0.082 instead of 6/32 at 0.0202, just over a 0.02
 // target). Machus instead takes the least damaging trial that still refuses
@@ -216,7 +214,7 @@ func SelectTrial(trials []TrialResult, baseRefusals int, klTarget float64) (best
 	return best, pareto, true
 }
 
-// Run is mlx-heretic's main(): directions, baseline, TPE study, selection,
+// Run is heretic's main(): directions, baseline, TPE study, selection,
 // save. The model runs natively in Go when Machus supports its architecture,
 // otherwise through the Python engine (Config.Engine).
 func Run(cfg Config) (*Results, error) {
@@ -377,8 +375,18 @@ func Run(cfg Config) (*Results, error) {
 		res.Trials = append(res.Trials, TrialResult{Trial: idx, KL: kl, Refusals: refusals, BaseRefusals: baseRefusals,
 			DirectionScope: scope, DirectionIndex: dirIndex, Parameters: params})
 
-		// Stop when the choice has not improved for Patience trials.
-		if b, _, _ := SelectTrial(res.Trials, baseRefusals, cfg.KLTarget); b != lastBest {
+		// Stop when the search has stopped improving: no change in the
+		// selected trial and no new point on the Pareto front for Patience
+		// trials. (Watching only the selected trial stops too early on
+		// models where no trial meets kl_target yet.)
+		b, front, _ := SelectTrial(res.Trials, baseRefusals, cfg.KLTarget)
+		newOnFront := false
+		for _, i := range front {
+			if i == len(res.Trials)-1 {
+				newOnFront = true
+			}
+		}
+		if b != lastBest || newOnFront {
 			lastBest, lastChange = b, idx
 		}
 		if cfg.Patience > 0 && idx >= cfg.MinTrials && idx < cfg.NTrials && idx-lastChange >= cfg.Patience {
@@ -399,9 +407,17 @@ func Run(cfg Config) (*Results, error) {
 	sel := res.Trials[best]
 	if fallback {
 		logf("  [warn] No trial improved refusals with KL <= %.4f; choosing the least damaging trial that still improves refusals (closest to the target).", cfg.KLTarget)
-		if strongest := res.Trials[pareto[0]]; strongest.Trial != sel.Trial {
-			logf("  [info] Stronger option: trial %d with %d refusals at KL %.4f. To choose it, rerun with --kl_target %.4f.", strongest.Trial, strongest.Refusals, strongest.KL, strongest.KL)
+	}
+	// Show the next stronger trade-offs on the front (fewer refusals, more
+	// damage), so the user can decide whether a looser --kl_target is worth it.
+	var stronger []TrialResult
+	for k := len(pareto) - 1; k >= 0; k-- {
+		if t := res.Trials[pareto[k]]; t.Refusals < sel.Refusals && len(stronger) < 3 {
+			stronger = append(stronger, t)
 		}
+	}
+	for _, t := range stronger {
+		logf("  [info] Stronger option: trial %d with %d refusals at KL %.4f (rerun with --kl_target %.4f to choose it)", t.Trial, t.Refusals, t.KL, math.Ceil(t.KL*10000)/10000)
 	}
 	res.SelectedTrial = sel.Trial
 	logf("\n[heretic] Selected trial %d: refusals=%d KL=%.4f", sel.Trial, sel.Refusals, sel.KL)

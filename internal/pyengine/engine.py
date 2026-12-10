@@ -18,7 +18,7 @@
 #                                             -> {tokens}: greedy, stop tokens excluded
 # batch > 1: prompts of equal length run together (no padding) for the two
 # passes, and generation uses mlx-lm's BatchGenerator; batch 1 runs one
-# prompt at a time exactly like mlx-heretic. stop_markers ends a reply at
+# prompt at a time exactly like heretic. stop_markers ends a reply at
 # its first refusal marker (same normalization as Machus's IsRefusal).
 #   set_edits {edits: [{name, alpha, v}], vectors}  -> W <- W - alpha*v(v^T W)
 #   quit
@@ -84,7 +84,6 @@ class Engine:
         self.originals = {}  # parameter path -> original array (for undo)
         self.eos = set(int(i) for i in self.tok.eos_token_ids)
 
-    # ---- facts ----
     def info(self, req):
         import mlx_lm
 
@@ -97,7 +96,6 @@ class Engine:
             "backend": f"mlx-lm {mlx_lm.__version__}",
         }
 
-    # ---- text ----
     def chat(self, req):
         kw = {}
         if req.get("enable_thinking") is not None:
@@ -113,7 +111,6 @@ class Engine:
     def decode(self, req):
         return {"text": self.tok.decode(req["ids"])}
 
-    # ---- model passes (one prompt at a time, like mlx-heretic) ----
     def residual_means(self, req):
         store = {}
         classes = []
@@ -209,7 +206,6 @@ class Engine:
         mx.clear_cache()
         return {"tokens": [results[u] for u in uids]}
 
-    # ---- edits ----
     def resolve(self, canon):
         if canon in self.params:
             return canon
@@ -222,7 +218,7 @@ class Engine:
 
     def set_edits(self, req):
         # Undo the previous edits, then apply the new ones to the originals:
-        # W - alpha * outer(v, v @ W) in the weight's dtype (mlx-heretic).
+        # W - alpha * outer(v, v @ W) in the weight's dtype (heretic).
         if self.originals:
             self.model.load_weights(list(self.originals.items()), strict=False)
         vecs = mx.load(req["vectors"]) if req["edits"] else {}

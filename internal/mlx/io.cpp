@@ -53,9 +53,6 @@ void mlx_save_safetensors(const char* path,
     )
 }
 
-// ---------------------------------------------------------------------------
-// Memory
-// ---------------------------------------------------------------------------
 
 void mlx_synchronize(char** err) {
     GUARD(mx::synchronize();)

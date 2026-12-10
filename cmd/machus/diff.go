@@ -90,7 +90,6 @@ func runDiff(args []string) error {
 	}
 	sort.Strings(onlyB)
 
-	// Report.
 	fmt.Printf("A: %s (%s layout)\nB: %s (%s layout)\n\n", a.Dir, a.Format, b.Dir, b.Format)
 	type agg struct {
 		total, changed int

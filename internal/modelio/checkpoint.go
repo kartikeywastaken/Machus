@@ -17,7 +17,7 @@ type Format string
 const (
 	// FormatHF is HuggingFace transformers' layout (the usual download).
 	FormatHF Format = "huggingface"
-	// FormatMLX is the layout written by mlx-lm (and mlx-heretic): different
+	// FormatMLX is the layout written by mlx-lm (and heretic): different
 	// tensor names for some families, conv weights transposed, may be quantized.
 	FormatMLX Format = "mlx"
 )
@@ -54,7 +54,6 @@ type Writer struct {
 	Kind   WriterKind
 }
 
-// Layer is one decoder layer.
 type Layer struct {
 	Index   int
 	Kind    string // "full_attention", "linear_attention", "ssm", "unknown", ...
@@ -318,7 +317,6 @@ func (ck *Checkpoint) Params(section Section) int64 {
 	return n
 }
 
-// Bytes is the total on-disk size of all tensor data.
 func (ck *Checkpoint) Bytes() int64 {
 	var n int64
 	for _, t := range ck.Tensors {
@@ -356,7 +354,6 @@ func (ck *Checkpoint) Canonical(name string) string {
 	return name
 }
 
-// Tensor looks up a tensor by name.
 func (ck *Checkpoint) Tensor(name string) (TensorInfo, bool) {
 	i := sort.Search(len(ck.Tensors), func(i int) bool { return ck.Tensors[i].Name >= name })
 	if i < len(ck.Tensors) && ck.Tensors[i].Name == name {

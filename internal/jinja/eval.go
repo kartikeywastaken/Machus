@@ -8,10 +8,8 @@ import (
 	"time"
 )
 
-// Template is a parsed template.
 type Template struct{ body []node }
 
-// Parse compiles template source.
 func Parse(src string) (*Template, error) {
 	segs, err := split(src)
 	if err != nil {
@@ -25,7 +23,6 @@ func Parse(src string) (*Template, error) {
 	return &Template{body: body}, nil
 }
 
-// Options control rendering.
 type Options struct {
 	// Now is what strftime_now() formats (zero = the current time).
 	Now time.Time
@@ -278,7 +275,6 @@ func (r *renderer) execFor(x *forNode, sc *scope, out *strings.Builder) error {
 	return nil
 }
 
-// ---- expressions ----
 
 func (r *renderer) eval(e expr, sc *scope) (any, error) {
 	switch x := e.(type) {

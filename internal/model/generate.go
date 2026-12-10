@@ -31,7 +31,6 @@ type GenerateOptions struct {
 	Done func(row int, tokens []int32) bool
 }
 
-// Generation is one sequence's output.
 type Generation struct {
 	Tokens  []int32 // generated tokens, excluding the prompt (and the stop token)
 	Stopped bool    // ended by Stop rather than by MaxTokens

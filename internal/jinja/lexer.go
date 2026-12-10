@@ -122,7 +122,6 @@ func split(src string) ([]segment, error) {
 			segs = append(segs, segment{kind: segBlock, src: body, line: line})
 		}
 
-		// Whitespace after the tag.
 		after := end
 		switch {
 		case rightMod == '-':
@@ -196,7 +195,6 @@ func findEndRaw(src string, from int) (textEnd, after int, err error) {
 	}
 }
 
-// ---- expression tokens ----
 
 type tokKind int
 

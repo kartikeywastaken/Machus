@@ -37,7 +37,6 @@ func NewWeights(ck *modelio.Checkpoint) *Weights {
 	return w
 }
 
-// Has reports whether the checkpoint contains the tensor.
 func (w *Weights) Has(canon string) bool {
 	_, ok := w.info[canon]
 	return ok

@@ -8,9 +8,6 @@
 
 #include <string>
 
-// ---------------------------------------------------------------------------
-// Array lists
-// ---------------------------------------------------------------------------
 
 mlx_vector mlx_vector_new(void) { return new ArrayVec(); }
 int mlx_vector_size(mlx_vector v) { return static_cast<int>(unboxVec(v).size()); }
@@ -18,9 +15,7 @@ mlx_array mlx_vector_get(mlx_vector v, int i) { return box(unboxVec(v).at(i)); }
 void mlx_vector_push(mlx_vector v, mlx_array a) { unboxVec(v).push_back(unbox(a)); }
 void mlx_vector_free(mlx_vector v) { delete static_cast<ArrayVec*>(v); }
 
-// ---------------------------------------------------------------------------
 // Calling Go from C++
-// ---------------------------------------------------------------------------
 
 // Wrap Go function handle `fn` as the C++ function type MLX transforms expect.
 static std::function<ArrayVec(const ArrayVec&)> goFunc(uintptr_t fn) {
@@ -43,9 +38,7 @@ static std::function<ArrayVec(const ArrayVec&)> goFunc(uintptr_t fn) {
     };
 }
 
-// ---------------------------------------------------------------------------
 // value_and_grad
-// ---------------------------------------------------------------------------
 
 void mlx_value_and_grad(uintptr_t fn, const mlx_array* inputs, int n_inputs,
                         const int* argnums, int n_argnums,

@@ -29,7 +29,6 @@ type params struct {
 	tied                                           bool
 }
 
-// Model is a loaded standard transformer.
 type Model struct {
 	ck    *modelio.Checkpoint
 	p     params
@@ -152,9 +151,6 @@ func llama3Freqs(dims int, base, factor, lowFF, highFF, oldCtx float64) []float3
 
 func layerName(i int, rest string) string { return fmt.Sprintf("layers.%d.%s", i, rest) }
 
-// ---------------------------------------------------------------------------
-// model.Model
-// ---------------------------------------------------------------------------
 
 func (m *Model) Checkpoint() *modelio.Checkpoint { return m.ck }
 func (m *Model) NumLayers() int                  { return m.p.layers }
@@ -280,7 +276,6 @@ func (m *Model) layer(i int, x *mlx.Array, pos *model.Positions, c *Cache, hooks
 	s := x.Shape()
 	B, L := s[0], s[1]
 
-	// Attention.
 	n := mlx.RMSNorm(x, w("input_layernorm.weight"), p.eps)
 	q := linear(n, w("self_attn.q_proj.weight"), opt("self_attn.q_proj.bias")).Reshape(B, L, p.heads, p.headDim)
 	k := linear(n, w("self_attn.k_proj.weight"), opt("self_attn.k_proj.bias")).Reshape(B, L, p.kvHeads, p.headDim)

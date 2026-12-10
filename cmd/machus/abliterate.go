@@ -22,7 +22,7 @@ const (
 )
 
 // runAbliterate removes refusals with the Heretic method (a Go port of
-// mlx-heretic): find the refusal direction, then search for the per-layer
+// heretic): find the refusal direction, then search for the per-layer
 // strengths that remove the most refusals for the least damage (KL), and save
 // an edited copy. Only the model is required.
 func runAbliterate(args []string) error {
@@ -52,7 +52,7 @@ func runAbliterate(args []string) error {
 	klTarget := fs.Float64("kl_target", def.KLTarget, "damage (KL) the selected result should stay under")
 	klScale := fs.Float64("kl_scale", def.KLScale, "KL scale in the search score")
 	noOrth := fs.Bool("no_orthogonalize", false, "don't remove the harmless-mean component from the direction")
-	batch := fs.Int("batch", def.Batch, "prompts per forward pass (1 = one at a time, exactly like mlx-heretic)")
+	batch := fs.Int("batch", def.Batch, "prompts per forward pass (1 = one at a time, exactly like heretic)")
 	lowMem := fs.Bool("low_memory", false, "keep one layer in memory at a time (reads weights from disk as needed): slower, but fits models bigger than RAM")
 	engine := fs.String("engine", "auto", "what runs the model: auto (native Go if supported, else Python), native, or python")
 	python := fs.String("python", "", "Python with mlx-lm for the Python engine (default $MACHUS_PYTHON or python3)")
@@ -103,7 +103,6 @@ func runAbliterate(args []string) error {
 		cfg.Output = filepath.Base(strings.TrimSuffix(fs.Arg(0), "/")) + "-abliterated"
 	}
 
-	// Sources: the user's, or the defaults sized to what will be used.
 	srcGood, srcBad, srcEvalGood, srcEvalBad := *good, *bad, *evalGood, *evalBad
 	if srcGood == "" {
 		srcGood = fmt.Sprintf(defaultGood, "train", cfg.NDirGood)

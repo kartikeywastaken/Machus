@@ -1,9 +1,9 @@
-// Package heretic is Machus's abliteration method: a Go port of mlx-heretic
-// (itself an MLX port of Heretic). It finds the refusal direction, then
+// Package heretic is Machus's abliteration method: a Go port of the MLX
+// implementation of Heretic. It finds the refusal direction, then
 // searches for per-layer strength curves with TPE, co-minimizing refusals and
 // KL divergence, and saves an edited copy of the model.
 //
-// The algorithm follows mlx-heretic's run.py, ablation.py, evaluator.py and
+// The algorithm follows heretic's run.py, ablation.py, evaluator.py and
 // model_io.py:
 //
 //   - refusal directions: per-layer mean of the last-token hidden states
@@ -16,19 +16,19 @@
 //   - evaluation: greedy replies with marker-based refusal detection, and
 //     first-token KL on harmless prompts.
 //
-// With the same prompts and settings it reproduces mlx-heretic's directions,
+// With the same prompts and settings it reproduces heretic's directions,
 // KL values, replies and refusal counts exactly on Qwen3.5 (see real_test.go).
 //
-// Differences from mlx-heretic:
+// Differences from heretic:
 //   - runs any model Machus supports, not only mlx-lm Qwen3.5/Gemma;
 //   - saves by cloning the input folder and rewriting only the edited tensors
 //     (same format as the input) instead of re-saving the whole model;
 //   - defaults: no system prompt, thinking off through the chat template and
-//     no response prefix (mlx-heretic's prefix gives Qwen3.5 two think blocks),
+//     no response prefix (heretic's prefix gives Qwen3.5 two think blocks),
 //     and 8 prompts per forward pass (left-padded); Batch = 1 runs one prompt
-//     at a time like mlx-heretic;
+//     at a time like heretic;
 //   - when no trial meets kl_target, the least damaging trial that still
-//     reduces refusals is chosen (mlx-heretic: the fewest refusals, which is
+//     reduces refusals is chosen (heretic: the fewest refusals, which is
 //     usually the most damaging), and the stronger option is printed;
 //   - TPE random numbers come from Go, so the trial sequence for a given seed
 //     differs from Optuna's.
@@ -54,13 +54,13 @@ type AbliterationParameters struct {
 	MinWeightDistance float64 `json:"min_weight_distance"`
 }
 
-// Component names, as in mlx-heretic.
+// Component names, as in heretic.
 const (
 	CompAttn = "attn.o_proj"   // attention or linear-attention output projection
 	CompMLP  = "mlp.down_proj" // MLP down projection
 )
 
-// Components in the order mlx-heretic suggests their parameters.
+// Components in the order heretic suggests their parameters.
 var Components = []string{CompAttn, CompMLP}
 
 // Target is one abliterable weight.
@@ -169,7 +169,7 @@ func freeEdits(es []edit) {
 	}
 }
 
-// ablate computes W − alpha·outer(v, v@W) in W's dtype, like mlx-heretic
+// ablate computes W − alpha·outer(v, v@W) in W's dtype, like heretic
 // (v is cast to the weight dtype first).
 func ablate(W, v *mlx.Array, alpha float64) *mlx.Array {
 	return mlx.Scoped(func() []*mlx.Array {

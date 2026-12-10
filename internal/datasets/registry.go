@@ -2,7 +2,6 @@ package datasets
 
 import "sort"
 
-// Role says what a dataset is for.
 type Role string
 
 const (

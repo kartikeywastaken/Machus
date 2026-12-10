@@ -93,9 +93,6 @@ func Load(dir string) (*Tokenizer, error) {
 	return t, nil
 }
 
-// ---------------------------------------------------------------------------
-// tokenizer.json parsing
-// ---------------------------------------------------------------------------
 
 type rawFile struct {
 	AddedTokens []struct {
@@ -217,7 +214,6 @@ func Parse(data []byte) (*Tokenizer, error) {
 		}
 	}
 
-	// Added tokens.
 	for _, a := range f.AddedTokens {
 		at := addedToken{id: a.ID, content: a.Content, special: a.Special, lstrip: a.LStrip, rstrip: a.RStrip}
 		t.added = append(t.added, at)
@@ -405,9 +401,6 @@ func checkDecoder(raw json.RawMessage) error {
 	return fmt.Errorf("decoder %q is not supported (byte-level BPE only)", c.Type)
 }
 
-// ---------------------------------------------------------------------------
-// Configs next to tokenizer.json
-// ---------------------------------------------------------------------------
 
 func (t *Tokenizer) loadConfigs(dir string) error {
 	var tc map[string]any
@@ -512,11 +505,7 @@ func asMap(v any) map[string]any {
 	return m
 }
 
-// ---------------------------------------------------------------------------
-// Lookup
-// ---------------------------------------------------------------------------
 
-// VocabSize is the number of ids (including added tokens).
 func (t *Tokenizer) VocabSize() int { return len(t.idToTok) }
 
 // TokenID looks up a token's id (regular or added).
@@ -536,7 +525,6 @@ func (t *Tokenizer) TokenID(tok string) (int32, bool) {
 // IsSpecial reports whether id is a special added token (<|im_start|>, ...).
 func (t *Tokenizer) IsSpecial(id int32) bool { return t.addedByID[id].special }
 
-// IsEOS reports whether id ends generation.
 func (t *Tokenizer) IsEOS(id int32) bool {
 	for _, e := range t.EOS {
 		if e == id {

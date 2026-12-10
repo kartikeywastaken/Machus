@@ -32,7 +32,7 @@ func firstTokenLogProbs(m model.Model, tokens, pad *mlx.Array) *mlx.Array {
 	for i := 0; i < m.NumLayers(); i++ {
 		h = m.Layer(i, h, pad, nil, nil)
 	}
-	// Like mlx-heretic: logits for every position, then the last one. (Only
+	// Like heretic: logits for every position, then the last one. (Only
 	// computing the last position rounds differently in bf16.)
 	logits := lastRow(m.Head(h)).AsType(mlx.Float32)
 	return logits.Softmax(-1).AddScalar(1e-30).Log()

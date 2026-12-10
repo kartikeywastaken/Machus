@@ -29,7 +29,7 @@ type passes struct {
 }
 
 // openNative runs the model with Machus's own Go implementation. Normal mode
-// edits the weights in memory (exactly like mlx-heretic); low-memory mode
+// edits the weights in memory (exactly like heretic); low-memory mode
 // streams layers and applies edits as hooks.
 func openNative(cfg Config, ck *modelio.Checkpoint, evalGood, evalBad []string, logf func(string, ...any)) (*passes, error) {
 	tok, err := tokenizer.Load(cfg.Model)
@@ -95,8 +95,8 @@ func openNative(cfg Config, ck *modelio.Checkpoint, evalGood, evalBad []string, 
 // architectures without a native implementation. The method is unchanged:
 // prompts, directions, search, scoring and saving stay in Go; Python
 // renders and tokenizes with the model's own tokenizer, runs the passes
-// (batched when cfg.Batch > 1, one prompt at a time like mlx-heretic when 1)
-// and applies the edits to its weights like mlx-heretic.
+// (batched when cfg.Batch > 1, one prompt at a time like heretic when 1)
+// and applies the edits to its weights like heretic.
 func openPython(cfg Config, ck *modelio.Checkpoint, evalGood, evalBad []string, logf func(string, ...any)) (*passes, error) {
 	python := cfg.Python
 	if python == "" {

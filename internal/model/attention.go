@@ -90,7 +90,6 @@ func NewPositions(batch, chunk, offset int, pads []int) *Positions {
 	return p
 }
 
-// Free releases the arrays.
 func (p *Positions) Free() {
 	p.RopeOffsets.Free()
 	p.Mask.Free()
@@ -101,7 +100,6 @@ type KVCache struct {
 	K, V *mlx.Array
 }
 
-// Len is the number of cached positions.
 func (c *KVCache) Len() int {
 	if c.K == nil {
 		return 0
@@ -125,7 +123,6 @@ func (c *KVCache) Append(k, v *mlx.Array) (*mlx.Array, *mlx.Array) {
 	return c.K, c.V
 }
 
-// Free releases the cached arrays.
 func (c *KVCache) Free() {
 	c.K.Free()
 	c.V.Free()

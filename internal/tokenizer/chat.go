@@ -10,7 +10,6 @@ import (
 	"github.com/kartikeywastaken/machus/internal/jinja"
 )
 
-// Message is one chat turn.
 type Message struct {
 	Role    string // "system", "user" or "assistant"
 	Content string

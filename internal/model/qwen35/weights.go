@@ -12,7 +12,6 @@ import (
 // Checkpoint returns the opened model folder and its tensor metadata.
 func (m *Model) Checkpoint() *modelio.Checkpoint { return m.ck }
 
-// NumLayers returns the number of decoder layers.
 func (m *Model) NumLayers() int { return m.cfg.numLayers }
 
 // Weight returns an owning handle to the normalized parameter. The caller

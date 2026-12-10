@@ -32,22 +32,16 @@ enum {
     MLX_BOOL     = 7,
 };
 
-// ===========================================================================
-// bridge.cpp: core
-// ===========================================================================
 
-// --- Device ---
 void mlx_use_gpu(void);
 void mlx_use_cpu(void);
 
-// --- Creation ---
 mlx_array mlx_zeros(const int* shape, int ndim, char** err);
 mlx_array mlx_ones(const int* shape, int ndim, char** err);
 mlx_array mlx_from_data(const float* data, const int* shape, int ndim, char** err);
 mlx_array mlx_from_int32(const int32_t* data, const int* shape, int ndim, char** err);
 mlx_array mlx_scalar(float v, char** err);
 
-// --- Elementwise binary (with broadcasting) / matmul ---
 mlx_array mlx_add(mlx_array a, mlx_array b, char** err);
 mlx_array mlx_subtract(mlx_array a, mlx_array b, char** err);
 mlx_array mlx_multiply(mlx_array a, mlx_array b, char** err);
@@ -56,18 +50,15 @@ mlx_array mlx_maximum(mlx_array a, mlx_array b, char** err);
 mlx_array mlx_minimum(mlx_array a, mlx_array b, char** err);
 mlx_array mlx_matmul(mlx_array a, mlx_array b, char** err);
 
-// --- Reductions over all elements ---
 mlx_array mlx_sum(mlx_array a, char** err);
 mlx_array mlx_mean(mlx_array a, char** err);
 mlx_array mlx_norm_l2(mlx_array a, char** err);    // scalar L2 norm of flattened array
 mlx_array mlx_normalize(mlx_array a, char** err);  // a / ||a||_2
 
-// --- Layout / dtype ---
 mlx_array mlx_transpose(mlx_array a, char** err);  // reverse all axes (a view, no copy)
 mlx_array mlx_astype(mlx_array a, int dtype, char** err);
 int       mlx_dtype(mlx_array a);                  // one of MLX_* above, or -1
 
-// --- Linear algebra ---
 // SVD (runs on CPU; MLX has no GPU kernel). Caller owns all three outputs.
 void mlx_svd(mlx_array a, mlx_array* u_out, mlx_array* s_out, mlx_array* vt_out, char** err);
 // outer product: a (N,) x b (M,) -> (N, M)
@@ -78,7 +69,6 @@ int     mlx_ndim(mlx_array a);
 void    mlx_shape(mlx_array a, int* out);  // caller allocates out[ndim]
 int64_t mlx_size(mlx_array a);             // total element count
 
-// --- Data extraction ---
 // Evaluate, convert, make row-major contiguous, copy mlx_size(a) elements.
 void mlx_copy_data(mlx_array a, float* out, char** err);
 void mlx_copy_int32(mlx_array a, int32_t* out, char** err);
@@ -86,16 +76,12 @@ void mlx_copy_int32(mlx_array a, int32_t* out, char** err);
 int64_t mlx_nbytes(mlx_array a);
 void mlx_copy_raw(mlx_array a, void* out, int64_t nbytes, char** err);
 
-// --- Lifecycle ---
 void mlx_eval(mlx_array a, char** err);
 void mlx_eval_many(const mlx_array* arrays, int n, char** err);
 void mlx_free(mlx_array a);
 
-// ===========================================================================
 // ops.cpp: shape, indexing, axis reductions, nonlinearities, fast ops
-// ===========================================================================
 
-// --- Unary elementwise ---
 mlx_array mlx_negative(mlx_array a, char** err);
 mlx_array mlx_exp(mlx_array a, char** err);
 mlx_array mlx_log(mlx_array a, char** err);
@@ -106,7 +92,6 @@ mlx_array mlx_abs(mlx_array a, char** err);
 mlx_array mlx_sigmoid(mlx_array a, char** err);
 mlx_array mlx_stop_gradient(mlx_array a, char** err);
 
-// --- Shape ---
 mlx_array mlx_reshape(mlx_array a, const int* shape, int ndim, char** err);
 mlx_array mlx_transpose_axes(mlx_array a, const int* axes, int n, char** err);
 mlx_array mlx_expand_dims(mlx_array a, int axis, char** err);
@@ -114,12 +99,10 @@ mlx_array mlx_squeeze(mlx_array a, int axis, char** err);
 mlx_array mlx_slice(mlx_array a, const int* start, const int* stop, const int* strides, int ndim, char** err);
 mlx_array mlx_concatenate(const mlx_array* arrays, int n, int axis, char** err);
 
-// --- Indexing ---
 mlx_array mlx_take(mlx_array a, mlx_array indices, int axis, char** err);
 mlx_array mlx_take_along_axis(mlx_array a, mlx_array indices, int axis, char** err);
 mlx_array mlx_where(mlx_array cond, mlx_array x, mlx_array y, char** err);
 
-// --- Reductions along axes ---
 mlx_array mlx_sum_axes(mlx_array a, const int* axes, int n, int keepdims, char** err);
 mlx_array mlx_mean_axes(mlx_array a, const int* axes, int n, int keepdims, char** err);
 mlx_array mlx_max_axes(mlx_array a, const int* axes, int n, int keepdims, char** err);
@@ -156,11 +139,8 @@ mlx_array mlx_arange(int start, int stop, char** err);
 // is <= the element at kth (unordered). Used for top-k selection.
 mlx_array mlx_argpartition(mlx_array a, int kth, int axis, char** err);
 
-// ===========================================================================
 // grad.cpp: autodiff through Go functions
-// ===========================================================================
 
-// --- Array lists ---
 mlx_vector mlx_vector_new(void);
 int        mlx_vector_size(mlx_vector v);
 mlx_array  mlx_vector_get(mlx_vector v, int i);    // new handle; caller frees
@@ -180,9 +160,6 @@ void mlx_value_and_grad(uintptr_t fn, const mlx_array* inputs, int n_inputs,
                         const int* argnums, int n_argnums,
                         mlx_vector* values_out, mlx_vector* grads_out, char** err);
 
-// ===========================================================================
-// io.cpp: safetensors, memory
-// ===========================================================================
 
 // Load a .safetensors file. Arrays are lazy: bytes are read on first eval.
 mlx_tensor_map mlx_load_safetensors(const char* path, char** err);

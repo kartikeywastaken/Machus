@@ -5,7 +5,6 @@ import (
 	"strings"
 )
 
-// ---- AST ----
 
 type node interface{}
 
@@ -102,7 +101,6 @@ type (
 	condExpr struct{ cond, a, b expr }
 )
 
-// ---- statement parser ----
 
 type parser struct {
 	segs []segment
