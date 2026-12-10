@@ -1,0 +1,6 @@
+bin/
+*.partial/
+__pycache__/
+.DS_Store
+NOTICE.txt
+

@@ -247,6 +247,21 @@ void mlx_copy_int32(mlx_array a, int32_t* out, char** err) {
     GUARD(copyOut<int32_t>(a, out, mx::int32);)
 }
 
+int64_t mlx_nbytes(mlx_array a) {
+    auto& x = unbox(a);
+    return static_cast<int64_t>(x.size() * x.itemsize());
+}
+
+void mlx_copy_raw(mlx_array a, void* out, int64_t nbytes, char** err) {
+    GUARD(
+        auto c = mx::contiguous(unbox(a));
+        mx::eval(c);
+        int64_t have = static_cast<int64_t>(c.size() * c.itemsize());
+        if (have != nbytes) throw std::invalid_argument("copy_raw: byte count mismatch");
+        if (nbytes > 0) std::memcpy(out, c.data<uint8_t>(), nbytes);
+    )
+}
+
 // ---------------------------------------------------------------------------
 // Lifecycle
 // ---------------------------------------------------------------------------

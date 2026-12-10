@@ -124,6 +124,46 @@ mlx_array mlx_rope(mlx_array x, int dims, int traditional, float base, float sca
     return nullptr;
 }
 
+mlx_array mlx_rope_ex(mlx_array x, int dims, int traditional, float base, float scale,
+                      mlx_array offsets, mlx_array freqs, char** err) {
+    GUARD(
+        std::optional<float> b = std::nullopt;
+        if (!freqs) b = base;
+        return box(mx::fast::rope(unbox(x), dims, traditional != 0, b, scale,
+                                  unbox(offsets), unboxOpt(freqs)));
+    )
+    return nullptr;
+}
+
+#define CMP(name, op)                                            \
+    mlx_array name(mlx_array a, mlx_array b, char** err) {       \
+        GUARD(return box(op(unbox(a), unbox(b)));)               \
+        return nullptr;                                          \
+    }
+
+CMP(mlx_equal, mx::equal)
+CMP(mlx_less, mx::less)
+CMP(mlx_less_equal, mx::less_equal)
+CMP(mlx_greater, mx::greater)
+CMP(mlx_greater_equal, mx::greater_equal)
+CMP(mlx_logical_and, mx::logical_and)
+CMP(mlx_logical_or, mx::logical_or)
+
+mlx_array mlx_logical_not(mlx_array a, char** err) {
+    GUARD(return box(mx::logical_not(unbox(a)));)
+    return nullptr;
+}
+
+mlx_array mlx_argpartition(mlx_array a, int kth, int axis, char** err) {
+    GUARD(return box(mx::argpartition(unbox(a), kth, axis));)
+    return nullptr;
+}
+
+mlx_array mlx_arange(int start, int stop, char** err) {
+    GUARD(return box(mx::arange(start, stop, 1, mx::int32));)
+    return nullptr;
+}
+
 mlx_array mlx_sdpa(mlx_array q, mlx_array k, mlx_array v, float scale,
                    const char* mask_mode, mlx_array mask, char** err) {
     GUARD(

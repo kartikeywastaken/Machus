@@ -147,9 +147,19 @@ func shardFiles(dir string) ([]string, map[string]string, error) {
 		sort.Strings(files)
 		return files, idx.WeightMap, nil
 	}
-	matches, err := filepath.Glob(filepath.Join(dir, "*.safetensors"))
-	if err != nil {
-		return nil, nil, err
+	// No index: prefer the standard single file, then standard shard names, and
+	// only then any .safetensors. Repos often keep other weight files next to
+	// the model (consolidated.safetensors, adapters, reference outputs).
+	var matches []string
+	for _, pattern := range []string{"model.safetensors", "model-*.safetensors", "*.safetensors"} {
+		m, err := filepath.Glob(filepath.Join(dir, pattern))
+		if err != nil {
+			return nil, nil, err
+		}
+		if len(m) > 0 {
+			matches = m
+			break
+		}
 	}
 	if len(matches) == 0 {
 		return nil, nil, fmt.Errorf("%s: no .safetensors files found", dir)
@@ -172,16 +182,16 @@ var writerPatterns = []struct {
 	re   *regexp.Regexp
 	kind WriterKind
 }{
-	{regexp.MustCompile(`^self_attn\.o_proj\.weight$`), WriterAttention},            // llama, qwen, mistral, gemma
-	{regexp.MustCompile(`^self_attn\.dense\.weight$`), WriterAttention},             // phi
-	{regexp.MustCompile(`^attn\.c_proj\.weight$`), WriterAttention},                 // gpt2-style
-	{regexp.MustCompile(`^linear_attn\.out_proj\.weight$`), WriterLinearAttention},  // qwen3.5, qwen3-next
-	{regexp.MustCompile(`^mixer\.out_proj\.weight$`), WriterSSM},                    // mamba-style
-	{regexp.MustCompile(`^mlp\.down_proj\.weight$`), WriterMLP},                     // llama, qwen, mistral, gemma
-	{regexp.MustCompile(`^mlp\.fc2\.weight$`), WriterMLP},                           // phi
-	{regexp.MustCompile(`^mlp\.c_proj\.weight$`), WriterMLP},                        // gpt2-style
-	{regexp.MustCompile(`^mlp\.experts\.\d+\.down_proj\.weight$`), WriterExpert},    // qwen-moe (HF)
-	{regexp.MustCompile(`^mlp\.switch_mlp\.down_proj\.weight$`), WriterExpert},      // MoE (MLX, stacked)
+	{regexp.MustCompile(`^self_attn\.o_proj\.weight$`), WriterAttention},               // llama, qwen, mistral, gemma
+	{regexp.MustCompile(`^self_attn\.dense\.weight$`), WriterAttention},                // phi
+	{regexp.MustCompile(`^attn\.c_proj\.weight$`), WriterAttention},                    // gpt2-style
+	{regexp.MustCompile(`^linear_attn\.out_proj\.weight$`), WriterLinearAttention},     // qwen3.5, qwen3-next
+	{regexp.MustCompile(`^mixer\.out_proj\.weight$`), WriterSSM},                       // mamba-style
+	{regexp.MustCompile(`^mlp\.down_proj\.weight$`), WriterMLP},                        // llama, qwen, mistral, gemma
+	{regexp.MustCompile(`^mlp\.fc2\.weight$`), WriterMLP},                              // phi
+	{regexp.MustCompile(`^mlp\.c_proj\.weight$`), WriterMLP},                           // gpt2-style
+	{regexp.MustCompile(`^mlp\.experts\.\d+\.down_proj\.weight$`), WriterExpert},       // qwen-moe (HF)
+	{regexp.MustCompile(`^mlp\.switch_mlp\.down_proj\.weight$`), WriterExpert},         // MoE (MLX, stacked)
 	{regexp.MustCompile(`^block_sparse_moe\.experts\.\d+\.w2\.weight$`), WriterExpert}, // mixtral
 	{regexp.MustCompile(`^mlp\.shared_expert\.down_proj\.weight$`), WriterSharedExpert},
 }
@@ -204,7 +214,7 @@ func (ck *Checkpoint) analyze() {
 	// 2. Sort every tensor into a section, and collect per-layer facts.
 	type layerFacts struct {
 		linear, full, ssm bool
-		writers          []Writer
+		writers           []Writer
 	}
 	facts := map[int]*layerFacts{}
 	for _, t := range ck.Tensors {

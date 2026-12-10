@@ -207,6 +207,66 @@ func RoPE(x *Array, dims int, traditional bool, base, scale float32, offset int)
 	}, x)
 }
 
+// RoPEOffsets is RoPE with per-sequence start positions: offsets is int32, a
+// scalar or [batch] (x is [batch, heads, seq, headDim]). If freqs is non-nil
+// (precomputed per-pair frequencies, e.g. Llama 3 scaling) base is ignored.
+func RoPEOffsets(x *Array, dims int, traditional bool, base, scale float32, offsets, freqs *Array) *Array {
+	var f C.mlx_array
+	if freqs != nil {
+		f = freqs.handle()
+	}
+	return call(func(e **C.char) C.mlx_array {
+		return C.mlx_rope_ex(x.handle(), C.int(dims), cBool(traditional), C.float(base), C.float(scale), offsets.handle(), f, e)
+	}, x, offsets, freqs)
+}
+
+// ---------------------------------------------------------------------------
+// Comparisons and logic (bool results, broadcasting)
+// ---------------------------------------------------------------------------
+
+func (a *Array) Equal(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_equal(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) Less(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_less(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) LessEqual(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_less_equal(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) Greater(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_greater(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) GreaterEqual(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_greater_equal(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) And(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_logical_and(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) Or(b *Array) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_logical_or(a.handle(), b.handle(), e) }, a, b)
+}
+func (a *Array) Not() *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_logical_not(a.handle(), e) }, a)
+}
+
+// Arange returns int32 [start, start+1, ..., stop-1].
+func Arange(start, stop int) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_arange(C.int(start), C.int(stop), e) })
+}
+
+// ArgPartition returns indices that partially sort a along axis: the first
+// kth+1 indices point at the kth+1 smallest values (in no particular order).
+func (a *Array) ArgPartition(kth, axis int) *Array {
+	return call(func(e **C.char) C.mlx_array { return C.mlx_argpartition(a.handle(), C.int(kth), C.int(axis), e) }, a)
+}
+
+// SiLU is x·sigmoid(x), the activation in SwiGLU MLPs.
+func (a *Array) SiLU() *Array {
+	s := a.Sigmoid()
+	defer s.Free()
+	return a.Mul(s)
+}
+
 // SDPA is fused attention: softmax(q kᵀ · scale + mask) v.
 // q is [batch, heads, qLen, headDim]; k, v are [batch, kvHeads, kLen, headDim].
 // causal applies the standard causal mask; otherwise mask (additive, or bool

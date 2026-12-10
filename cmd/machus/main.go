@@ -11,6 +11,10 @@ const usage = `machus: abliteration framework for language models
 Usage:
   machus inspect <model-folder>    show a model's structure and what abliteration would edit
   machus diff <model-A> <model-B>  show which tensors differ between two checkpoints
+  machus pull <org/model>          download a model from the HuggingFace Hub
+  machus abliterate <model>        remove refusals and save an edited copy (Heretic method)
+  machus generate -prompt ... <m>  answer one prompt (check a model by hand)
+  machus bench <model>             measure generation speed at several batch sizes
 
 `
 
@@ -25,6 +29,14 @@ func main() {
 		err = runInspect(os.Args[2:])
 	case "diff":
 		err = runDiff(os.Args[2:])
+	case "pull":
+		err = runPull(os.Args[2:])
+	case "abliterate":
+		err = runAbliterate(os.Args[2:])
+	case "generate":
+		err = runGenerate(os.Args[2:])
+	case "bench":
+		err = runBench(os.Args[2:])
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 		return

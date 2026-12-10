@@ -13,12 +13,14 @@
 // Laziness: ops only build a graph. Work happens on Eval, Data, or Item.
 //
 // Concurrency: not safe for concurrent use from multiple goroutines.
+//
+// Building needs the MLX headers and library: set CGO_CPPFLAGS and
+// CGO_LDFLAGS (the Makefile does this from an installed mlx Python package).
 package mlx
 
 /*
-#cgo CPPFLAGS: -I/Users/kartik/.venvs/mlx/lib/python3.13/site-packages/mlx/include
 #cgo CXXFLAGS: -std=c++20
-#cgo LDFLAGS: -L/Users/kartik/.venvs/mlx/lib/python3.13/site-packages/mlx/lib -lmlx -Wl,-rpath,/Users/kartik/.venvs/mlx/lib/python3.13/site-packages/mlx/lib
+#cgo LDFLAGS: -lmlx
 
 #include "bridge.h"
 #include <stdlib.h>
@@ -80,8 +82,17 @@ func Catch(fn func()) (err error) {
 
 // Array is a handle to an MLX array.
 type Array struct {
-	ptr     C.mlx_array
-	cleanup runtime.Cleanup
+	ptr       C.mlx_array
+	cleanup   runtime.Cleanup
+	persisted bool
+}
+
+// Persist exempts the array from Scoped cleanup: it lives until Free is called
+// explicitly. Use it for long-lived state created inside a scope, such as
+// lazily loaded weights or a generation cache. Returns a for chaining.
+func (a *Array) Persist() *Array {
+	a.persisted = true
+	return a
 }
 
 // wrap takes ownership of a bridge handle, attaches the GC safety net, and
@@ -136,7 +147,8 @@ var scopes [][]*Array
 
 // Scoped runs fn and then frees every Array created while it ran, except the
 // ones fn returns. Those survive and belong to the enclosing scope (if any).
-// Arrays that existed before Scoped was called are never touched.
+// Arrays that existed before Scoped was called, and arrays marked with
+// Persist, are never touched.
 //
 // Use it around each step of a loop so temporaries are freed immediately:
 //
@@ -155,6 +167,9 @@ func Scoped(fn func() []*Array) (out []*Array) {
 			keep[a] = true
 		}
 		for _, a := range created {
+			if a.persisted {
+				continue
+			}
 			if keep[a] {
 				if n := len(scopes); n > 0 {
 					scopes[n-1] = append(scopes[n-1], a)
@@ -426,6 +441,21 @@ func (a *Array) DataInt32() []int32 {
 	}
 	var err *C.char
 	C.mlx_copy_int32(a.handle(), (*C.int32_t)(unsafe.Pointer(&out[0])), &err)
+	runtime.KeepAlive(a)
+	check(err)
+	return out
+}
+
+// RawBytes returns the array's data in its own dtype, row-major: exactly the
+// bytes a .safetensors file stores for it (bf16 stays 2 bytes per value).
+func (a *Array) RawBytes() []byte {
+	n := int64(C.mlx_nbytes(a.handle()))
+	out := make([]byte, n)
+	if n == 0 {
+		return out
+	}
+	var err *C.char
+	C.mlx_copy_raw(a.handle(), unsafe.Pointer(&out[0]), C.int64_t(n), &err)
 	runtime.KeepAlive(a)
 	check(err)
 	return out

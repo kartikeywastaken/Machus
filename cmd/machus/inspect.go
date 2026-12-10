@@ -8,7 +8,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/Spirizeon/machus/internal/modelio"
+	"github.com/kartikeywastaken/machus/internal/modelio"
 )
 
 func runInspect(args []string) error {

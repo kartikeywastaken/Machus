@@ -82,6 +82,9 @@ int64_t mlx_size(mlx_array a);             // total element count
 // Evaluate, convert, make row-major contiguous, copy mlx_size(a) elements.
 void mlx_copy_data(mlx_array a, float* out, char** err);
 void mlx_copy_int32(mlx_array a, int32_t* out, char** err);
+// Bytes of the array in its own dtype, row-major (what a .safetensors file stores).
+int64_t mlx_nbytes(mlx_array a);
+void mlx_copy_raw(mlx_array a, void* out, int64_t nbytes, char** err);
 
 // --- Lifecycle ---
 void mlx_eval(mlx_array a, char** err);
@@ -131,6 +134,27 @@ mlx_array mlx_rope(mlx_array x, int dims, int traditional, float base, float sca
 // mask_mode: "" or "causal". mask may be NULL.
 mlx_array mlx_sdpa(mlx_array q, mlx_array k, mlx_array v, float scale,
                    const char* mask_mode, mlx_array mask, char** err);
+// RoPE with an int32 offset array (scalar, or [batch] for per-sequence positions) and
+// optional precomputed frequencies (freqs != NULL means base is ignored).
+mlx_array mlx_rope_ex(mlx_array x, int dims, int traditional, float base, float scale,
+                      mlx_array offsets, mlx_array freqs, char** err);
+
+// --- Comparisons / logic (elementwise, broadcasting; results are bool) ---
+mlx_array mlx_equal(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_less(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_less_equal(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_greater(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_greater_equal(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_logical_and(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_logical_or(mlx_array a, mlx_array b, char** err);
+mlx_array mlx_logical_not(mlx_array a, char** err);
+
+// int32 [start, stop) with step 1.
+mlx_array mlx_arange(int start, int stop, char** err);
+
+// Indices that partially sort `a` along axis: everything before position kth
+// is <= the element at kth (unordered). Used for top-k selection.
+mlx_array mlx_argpartition(mlx_array a, int kth, int axis, char** err);
 
 // ===========================================================================
 // grad.cpp: autodiff through Go functions

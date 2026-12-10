@@ -9,8 +9,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/Spirizeon/machus/internal/mlx"
-	"github.com/Spirizeon/machus/internal/modelio"
+	"github.com/kartikeywastaken/machus/internal/mlx"
+	"github.com/kartikeywastaken/machus/internal/modelio"
 )
 
 // runDiff compares two checkpoints of the same model tensor by tensor and
@@ -50,12 +50,12 @@ func runDiff(args []string) error {
 	defer ld.close()
 
 	type result struct {
-		canon    string
-		kind     string
-		relDiff  float64 // ‖A−B‖ / ‖A‖
-		maxDiff  float32
-		note     string
-		changed  bool
+		canon   string
+		kind    string
+		relDiff float64 // ‖A−B‖ / ‖A‖
+		maxDiff float32
+		note    string
+		changed bool
 	}
 	var results []result
 	var onlyA []string
